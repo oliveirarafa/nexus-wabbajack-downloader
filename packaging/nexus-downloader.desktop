@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Nexus & Wabbajack Downloader
+GenericName=Modlist Downloader
+Comment=Downloader automatizado para Nexus Mods e Wabbajack (Free Tier)
+Exec=nexus-downloader
+Icon=nexus-downloader
+Terminal=false
+Categories=Game;Utility;Network;
+StartupNotify=true
+StartupWMClass=nexus-downloader

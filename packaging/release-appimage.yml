@@ -1,0 +1,51 @@
+name: Build & Release AppImage
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python & uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends squashfs-tools libegl1 libgl1 libxkbcommon0 libxcb-cursor0
+
+      - name: Run unit tests
+        run: |
+          uv run --with pytest --with websockets --with PyQt6 pytest tests/ -q
+          uv run --script nexus_downloader.py --self-check
+
+      - name: Build AppImage
+        run: bash build-appimage.sh dist/NexusDownloader-x86_64.AppImage
+
+      - name: Smoke-test AppImage
+        run: ./dist/NexusDownloader-x86_64.AppImage --appimage-extract-and-run --self-check
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NexusDownloader-x86_64.AppImage
+          path: |
+            dist/NexusDownloader-x86_64.AppImage
+            dist/NexusDownloader-x86_64.AppImage.sha256
+
+      - name: Publish Release Assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/NexusDownloader-x86_64.AppImage
+            dist/NexusDownloader-x86_64.AppImage.sha256
